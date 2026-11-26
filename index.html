@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noma — Ruang Hidup Asrama</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Hubungkan ke CSS Eksternal -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="home" class="icon-md"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">noma<span class="dot">.</span></h1>
+          <p class="brand-sub">Ruang Hidup Asrama</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-sky" onclick="openGithubModal()" title="Panduan Upload ke GitHub">
+          <i data-lucide="github" class="icon-sm"></i>
+          <span class="hide-sm">Deploy GitHub</span>
+        </button>
+
+        <button id="roleToggleBtn" class="btn btn-outline" onclick="toggleRoleMode()">
+          <i data-lucide="user" id="roleIcon" class="icon-sm"></i>
+          <span id="roleLabel">Mode Penghuni</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container main-wrapper">
+
+    <!-- HERO BENTO BANNER -->
+    <section class="hero-bento">
+      <div class="hero-content">
+        <div class="date-pill">
+          <i data-lucide="calendar-days" class="icon-sm"></i>
+          <span id="liveDateText">Memuat tanggal...</span>
+        </div>
+        <h2>Halo, Penghuni Asrama! 👋</h2>
+        <p>Semua informasi piket harian, peminjaman fasilitas, barang tertinggal, hingga pengumuman pengurus dalam satu portal transparan.</p>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card stat-orange">
+          <span class="stat-num" id="statPiket">0/0</span>
+          <span class="stat-label">Piket Selesai</span>
+        </div>
+        <div class="stat-card stat-sky">
+          <span class="stat-num" id="statBarang">0</span>
+          <span class="stat-label">Alat Tersedia</span>
+        </div>
+        <div class="stat-card stat-yellow">
+          <span class="stat-num" id="statLost">0</span>
+          <span class="stat-label">Info Barang</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs-bar" aria-label="Menu Utama">
+      <button class="tab-btn active" data-tab="piket" onclick="switchTab('piket')">
+        <i data-lucide="sparkles" class="icon-sm"></i>
+        <span>Jadwal Piket</span>
+      </button>
+      <button class="tab-btn" data-tab="inventaris" onclick="switchTab('inventaris')">
+        <i data-lucide="package" class="icon-sm"></i>
+        <span>Pinjam Fasilitas</span>
+      </button>
+      <button class="tab-btn" data-tab="pengumuman" onclick="switchTab('pengumuman')">
+        <i data-lucide="megaphone" class="icon-sm"></i>
+        <span>Pengumuman</span>
+        <span class="badge-count" id="announcementBadge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="lostfound" onclick="switchTab('lostfound')">
+        <i data-lucide="search" class="icon-sm"></i>
+        <span>Lost &amp; Found</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: JADWAL PIKET -->
+    <section id="tab-piket" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h3>Jadwal Piket Kebersihan</h3>
+          <p class="panel-desc">Otomatis menyorot jadwal hari ini. Centang kartu setelah area selesai dibersihkan.</p>
+        </div>
+        <div class="day-selector-wrap">
+          <label for="daySelect">Pilih Hari:</label>
+          <select id="daySelect" class="input-select" onchange="renderPiket()">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-box">
+        <div class="progress-top">
+          <span id="progressDayTitle">Progress Kebersihan Hari Ini</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Piket Cards Grid -->
+      <div class="bento-grid-3" id="piketGrid"></div>
+    </section>
+
+    <!-- TAB 2: PINJAM FASILITAS -->
+    <section id="tab-inventaris" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Inventaris &amp; Peminjaman Fasilitas</h3>
+          <p class="panel-desc">Cek ketersediaan barang asrama secara real-time dan ajukan peminjaman langsung.</p>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <!-- Katalog Barang -->
+        <div>
+          <h4 class="sub-heading">Daftar Fasilitas Asrama</h4>
+          <div class="bento-grid-2" id="inventoryGrid"></div>
+        </div>
+
+        <!-- Form Peminjaman -->
+        <div class="form-card card-sun">
+          <div class="form-card-header">
+            <i data-lucide="clipboard-check" class="icon-md"></i>
+            <h4>Formulir Peminjaman</h4>
+          </div>
+          <form id="borrowForm" onsubmit="handleBorrowSubmit(event)">
+            <div class="form-group">
+              <label for="borrowerName">Nama Lengkap</label>
+              <input type="text" id="borrowerName" class="input-field" placeholder="Contoh: Raka Pratama" required />
+            </div>
+            <div class="form-group">
+              <label for="borrowerRoom">Nomor Kamar</label>
+              <input type="text" id="borrowerRoom" class="input-field" placeholder="Contoh: B-204" required />
+            </div>
+            <div class="form-group">
+              <label for="borrowItemSelect">Pilih Fasilitas (Tersedia)</label>
+              <select id="borrowItemSelect" class="input-field" required></select>
+            </div>
+            <div class="form-group">
+              <label for="borrowDuration">Estimasi Durasi</label>
+              <select id="borrowDuration" class="input-field" required>
+                <option value="2 Jam">2 Jam</option>
+                <option value="4 Jam">4 Jam</option>
+                <option value="1 Hari">1 Hari (Maksimal)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="borrowNote">Keperluan Singkat</label>
+              <input type="text" id="borrowNote" class="input-field" placeholder="Contoh: Presentasi kelompok" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i data-lucide="send" class="icon-sm"></i>
+              <span>Ajukan Peminjaman</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENGUMUMAN -->
+    <section id="tab-pengumuman" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Papan Pengumuman Pengurus</h3>
+          <p class="panel-desc">Informasi resmi, jadwal pemeliharaan, dan tata tertib terbaru asrama.</p>
+        </div>
+        <button id="addAnnouncementBtn" class="btn btn-primary hidden" onclick="toggleAnnouncementForm()">
+          <i data-lucide="plus" class="icon-sm"></i>
+          <span>Buat Pengumuman</span>
+        </button>
+      </div>
+
+      <!-- Form Tambah Pengumuman (Khusus Mode Pengurus) -->
+      <div id="announcementFormBox" class="form-card card-sky hidden mb-24">
+        <div class="form-card-header">
+          <i data-lucide="megaphone" class="icon-md"></i>
+          <h4>Publikasikan Pengumuman Baru</h4>
+        </div>
+        <form onsubmit="handleAnnouncementSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="annTitle">Judul Pengumuman</label>
+              <input type="text" id="annTitle" class="input-field" placeholder="Contoh: Jadwal Pembersihan Toren Air" required />
+            </div>
+            <div class="form-group">
+              <label for="annCategory">Kategori</label>
+              <select id="annCategory" class="input-field">
+                <option value="Penting">Penting</option>
+                <option value="Fasilitas">Fasilitas</option>
+                <option value="Kegiatan">Kegiatan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="annBody">Isi Pesan</label>
+            <textarea id="annBody" rows="3" class="input-field" placeholder="Tulis detail informasi untuk seluruh penghuni..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="toggleAnnouncementForm()">Batal</button>
+            <button type="submit" class="btn btn-primary">Publikasikan</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- List Pengumuman -->
+      <div class="announcement-list" id="announcementList"></div>
+    </section>
+
+    <!-- TAB 4: LOST & FOUND -->
+    <section id="tab-lostfound" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Lost &amp; Found Asrama</h3>
+          <p class="panel-desc">Laporkan barang tertinggal atau barang yang ditemukan di area umum asrama.</p>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <!-- Daftar Barang -->
+        <div>
+          <div class="filter-pills">
+            <button class="pill-btn active" onclick="filterLostFound('all', this)">Semua</button>
+            <button class="pill-btn" onclick="filterLostFound('Hilang', this)">Barang Hilang</button>
+            <button class="pill-btn" onclick="filterLostFound('Ditemukan', this)">Ditemukan</button>
+          </div>
+          <div class="bento-grid-2" id="lostFoundGrid"></div>
+        </div>
+
+        <!-- Form Lapor Lost & Found -->
+        <div class="form-card card-sky">
+          <div class="form-card-header">
+            <i data-lucide="map-pin" class="icon-md"></i>
+            <h4>Buat Laporan Baru</h4>
+          </div>
+          <form id="lostForm" onsubmit="handleLostSubmit(event)">
+            <div class="form-group">
+              <label for="lfType">Jenis Laporan</label>
+              <select id="lfType" class="input-field" required>
+                <option value="Ditemukan">Menemukan Barang</option>
+                <option value="Hilang">Kehilangan Barang</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lfItem">Nama &amp; Ciri Barang</label>
+              <input type="text" id="lfItem" class="input-field" placeholder="Contoh: Tumbler Biru 500ml" required />
+            </div>
+            <div class="form-group">
+              <label for="lfLocation">Lokasi Terakhir / Ditemukan</label>
+              <input type="text" id="lfLocation" class="input-field" placeholder="Contoh: Pantry Lantai 2" required />
+            </div>
+            <div class="form-group">
+              <label for="lfContact">Kontak / No. Kamar Pelapor</label>
+              <input type="text" id="lfContact" class="input-field" placeholder="Contoh: Nadia (Kamar A-102)" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i data-lucide="plus-circle" class="icon-sm"></i>
+              <span>Posting Laporan</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>noma.</strong> — Portal Informasi &amp; Pengelolaan Asrama</p>
+      <div class="footer-links">
+        <button class="link-btn" onclick="resetDemoData()">Reset Data Simulasi</button>
+        <span>•</span>
+        <button class="link-btn" onclick="openGithubModal()">Cara Upload ke GitHub</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL PANDUAN GITHUB -->
+  <div id="githubModal" class="modal-backdrop hidden" onclick="closeGithubModal(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>🚀 Hosting Gratis di GitHub Pages</h4>
+        <button class="close-btn" onclick="closeGithubModal(event, true)">&times;</button>
+      </div>
+      <ol class="guide-steps">
+        <li>Buat repository baru di <strong>GitHub.com</strong> (misal: <code>noma-asrama</code>).</li>
+        <li>Upload 3 file (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>) ke dalam repository tersebut.</li>
+        <li>Buka tab <strong>Settings &rarr; Pages</strong> pada repository Anda.</li>
+        <li>Pada bagian <em>Branch</em>, pilih <code>main</code> lalu klik <strong>Save</strong>.</li>
+        <li>Tunggu ±1 menit hingga link website asrama aktif dan siap dibagikan ke grup penghuni!</li>
+      </ol>
+      <button class="btn btn-primary btn-block" onclick="closeGithubModal(event, true)">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast">Notifikasi</div>
+
+  <!-- Hubungkan ke JavaScript Eksternal -->
+  <script src="script.js"></script>
+</body>
+</html>
